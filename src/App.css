@@ -15,15 +15,6 @@ body,
   background-color: black;
 }
 
-.cakeLoop {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 12px;
-  user-select: none;
-}
-
 .cakeLoop img,
 .cakeLoop canvas {
   image-rendering: pixelated;
@@ -56,10 +47,11 @@ body,
 
 .cake {
   position: relative;
-  transform: translateY(calc(-1 * var(--cake-overlap))) translateX(var(--cake-offset-x));
   z-index: 2;
-  padding-right: 200px;
+  padding: 0;               /* ✅ 去掉 padding-right */
+  transform: none;          /* ✅ 不要在这里再做平移 */
 }
+
 .cake,
 .cake img,
 .cake canvas {
@@ -154,3 +146,138 @@ body,
     opacity: 1;
   }
 }
+
+.typedText{
+  color: white;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 32px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  position: absolute;
+  left: 40px;
+  top: 40px;
+}
+
+/* 蛋糕容器：固定在屏幕中间偏下 */
+.cakeLoop {
+  position: fixed;
+  left: 50%;
+  top: 68%;              /* 越大越往下，60~70 之间调 */
+  transform: translate(-50%, -50%);
+  width: 384px;
+  height: 384px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+/* 让里面的 canvas/img 不会溢出 */
+.cakeLoop .cake {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* reveal 场景容器 */
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* 背景铺满 */
+.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+/* 桌布靠下铺开（你之后微调 bottom/width） */
+.table {
+  position: absolute;
+  left: 50%;
+  bottom: -60%;
+  transform: translateX(-50%);
+  width: 125%;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 桌面上的贺卡缩略图（你之后微调 left/bottom/rotate/width） */
+.card {
+  position: absolute;
+  left: 72%;
+  bottom: 22%;
+  width: 160px;
+  height: auto;
+  z-index: 2;
+  cursor: pointer;
+  transform: rotate(-8deg);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  border-radius: 10px;
+}
+
+/* 弹窗遮罩 */
+.matthew-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* 弹窗内容 */
+.matthew-card img {
+  max-width: min(900px, 92vw);
+  max-height: 90vh;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+}
+.scene{
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1200px;              /* ✅ 透视深度：越小越夸张（800-1600都可） */
+  perspective-origin: 50% 70%;      /* ✅ 透视中心略偏下，更像桌面视角 */
+}
+.card{
+  position: absolute;
+  left: 72%;
+  bottom: 22%;
+  width: 170px;
+  height: auto;
+  z-index: 3;
+  cursor: pointer;
+
+  transform-origin: 80% 80%; /* ✅ 以靠近右下角作为“贴桌面”的锚点 */
+  transform:
+    rotateX(62deg)           /* ✅ 向后躺平，数值越大越“贴桌面” */
+    rotateY(-10deg)          /* ✅ 稍微朝镜头转一点，产生透视 */
+    rotateZ(50deg)          /* ✅ 你原来那种斜摆 */
+    translateZ(0px);
+
+  border-radius: 10px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  filter: saturate(1.02) contrast(1.02);
+  transition: transform 260ms ease, box-shadow 260ms ease, filter 260ms ease;
+  will-change: transform;
+}
+.card:hover{
+  transform:
+    rotateX(60deg)
+    rotateY(-12deg)
+    rotateZ(40deg)
+    translateZ(8px);
+  box-shadow: 0 26px 60px rgba(0,0,0,0.45);
+  filter: saturate(1.05) contrast(1.05);
+}
+
+
